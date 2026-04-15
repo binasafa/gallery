@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Gallery - Estepict</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #121212; color: #fff; margin: 0; padding: 0; padding-bottom: 80px; overflow-x: hidden; }
+        .header { padding: 15px 20px; background: #1e1e1e; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 10px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; }
+        .header-title h2 { margin: 0; font-size: 16px; letter-spacing: 1px; }
+        .header-title p { margin: 2px 0 0; font-size: 11px; color: #aaa; }
+        .header-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        select, .btn-action { background: #2c2c2c; color: white; border: 1px solid #444; padding: 6px 12px; border-radius: 6px; font-family: 'Poppins'; font-size: 12px; cursor: pointer; }
+        .btn-action:hover { background: #444; }
+        .btn-back { display: none; background: #007bff; border-color: #007bff; }
+        .container { padding: 20px; max-width: 1200px; margin: 0 auto; }
+        #loading { text-align: center; padding: 50px; color: #aaa; font-weight: 500; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+        .folder-card { background: #1e1e1e; border: 1px solid #333; border-radius: 8px; padding: 20px; cursor: pointer; display: flex; align-items: center; gap: 15px; transition: 0.2s; }
+        .folder-card:hover { background: #2c2c2c; }
+        .folder-icon { font-size: 24px; }
+        .card { position: relative; border-radius: 8px; overflow: hidden; cursor: pointer; border: 3px solid transparent; background: #2c2c2c; aspect-ratio: 3/4; }
+        .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .file-name { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); font-size: 11px; padding: 5px; text-align: center; }
+        .check-circle { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 10; }
+        .check-circle::after { content: '✓'; color: transparent; font-weight: bold; }
+        .card.selected { border-color: #007bff; }
+        .card.selected .check-circle { background: #007bff; border-color: #007bff; }
+        .card.selected .check-circle::after { color: white; }
+        .btn-review { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.6); border: 1px solid #fff; color: #fff; padding: 8px 15px; border-radius: 20px; font-size: 12px; font-family: 'Poppins'; opacity: 0; transition: 0.2s; pointer-events: none; }
+        .card:hover .btn-review { opacity: 1; }
+        .lightbox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 1000; display: none; flex-direction: column; }
+        .lb-header { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); position: absolute; top: 0; width: 100%; box-sizing: border-box; }
+        .lb-close { color: white; font-size: 24px; cursor: pointer; font-weight: bold; }
+        .lb-content { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding-top: 50px; }
+        .lb-img { max-width: 100%; max-height: 80vh; object-fit: contain; }
+        .lb-arrow { position: absolute; top: 50%; transform: translateY(-50%); color: white; font-size: 30px; cursor: pointer; padding: 20px; text-shadow: 0 2px 5px black; user-select: none; }
+        .lb-arrow.left { left: 10px; }
+        .lb-arrow.right { right: 10px; }
+        .lb-footer { padding: 15px; text-align: center; background: #111; }
+        .lb-btn-pilih { background: #333; color: white; border: 2px solid #555; padding: 10px 30px; border-radius: 25px; font-family: 'Poppins'; font-weight: 600; cursor: pointer; font-size: 14px; transition: 0.2s; margin-bottom: 10px; }
+        .lb-btn-pilih.active { background: #007bff; border-color: #007bff; }
+        .filmstrip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; justify-content: flex-start; scroll-behavior: smooth; }
+        .filmstrip::-webkit-scrollbar { height: 6px; }
+        .filmstrip::-webkit-scrollbar-thumb { background: #555; border-radius: 3px; }
+        .fs-item { height: 60px; aspect-ratio: 3/4; object-fit: cover; border-radius: 4px; cursor: pointer; opacity: 0.5; transition: 0.2s; border: 2px solid transparent; flex-shrink: 0; }
+        .fs-item.active { opacity: 1; border-color: #007bff; }
+        .fs-item.fs-selected { border-bottom: 3px solid #007bff; }
+        .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1e1e1e; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -4px 10px rgba(0,0,0,0.3); z-index: 90; }
+        .info { font-size: 14px; font-weight: 500; }
+        .btn-submit { background: #007bff; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-family: 'Poppins'; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-submit:disabled { background: #555; color: #888; cursor: not-allowed; }
+        @media (max-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); } .header-controls { margin-top: 10px; width: 100%; justify-content: space-between;} }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-top">
+            <div class="header-title">
+                <h2>ESTEPICT GRADUATION</h2>
+                <p id="folderNameDisplay">Menghubungkan ke server...</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button class="btn-action btn-back" id="btnBack" onclick="goBack()">⬅ Kembali</button>
+            <select id="sortMode" onchange="renderItems()">
+                <option value="name_asc">Nama (A-Z)</option>
+                <option value="name_desc">Nama (Z-A)</option>
+                <option value="date_desc">Terbaru</option>
+                <option value="date_asc">Terlama</option>
+            </select>
+            <button class="btn-action" id="btnDownload" style="display:none;" onclick="downloadFolder()">📥 Buka Drive</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="loading">Mencari data ke Google Drive...</div>
+        <div class="grid" id="galleryGrid"></div>
+    </div>
+
+    <div class="bottom-bar">
+        <div class="info">Terpilih: <span id="count">0</span></div>
+        <button class="btn-submit" id="btnSubmit" disabled>Kirim Pilihan ke WA</button>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <div class="lb-header">
+            <div style="font-size:12px;" id="lb-filename">IMG_0001.JPG</div>
+            <div class="lb-close" onclick="closeLightbox()">✕</div>
+        </div>
+        <div class="lb-content">
+            <div class="lb-arrow left" onclick="prevPhoto()">❮</div>
+            <img class="lb-img" id="lb-main-img" src="" alt="Review">
+            <div class="lb-arrow right" onclick="nextPhoto()">❯</div>
+        </div>
+        <div class="lb-footer">
+            <button class="lb-btn-pilih" id="lb-btn-pilih" onclick="toggleLightboxSelection()">Pilih Foto Ini</button>
+            <div class="filmstrip" id="filmstrip"></div>
+        </div>
+    </div>
+
+    <script>
+        // === GANTI DENGAN LINK API GOOGLE SCRIPT KAMU ===
+        const API_URL = "https://script.google.com/macros/s/AKfycbzfI5JPhZrFwpSS_NSWA6d4ZqqkwWX-Wxera_C7t4mkXD-XGVmLznTrwuQK0voFfF4b/exec";
+        const nomorAdmin = "6289684400600"; 
+
+        let selectedPhotos = [];
+        let currentFiles = []; 
+        let currentFolders = []; 
+        let folderHistory = []; 
+        let reviewIndex = 0;
+        let currentDriveUrl = "";
+
+        const loadingText = document.getElementById('loading');
+
+        // Mengambil ID dari URL web GitHub (contoh: gallery.html?folderId=XYZ)
+        const urlParams = new URLSearchParams(window.location.search);
+        const rootId = urlParams.get('folderId');
+
+        if (rootId) {
+            loadFolder(rootId, true);
+        } else {
+            loadingText.innerHTML = "❌ Error: ID Folder tidak ditemukan di Link.";
+        }
+
+        // ==========================================
+        // 1. FETCH DATA DARI GOOGLE SCRIPT API
+        // ==========================================
+        function loadFolder(folderId, isRoot) {
+            loadingText.style.display = 'block';
+            document.getElementById('galleryGrid').innerHTML = "";
+            document.getElementById('btnDownload').style.display = 'none';
+
+            fetch(`${API_URL}?folderId=${folderId}`)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.status === 'error') {
+                        loadingText.innerHTML = "❌ Gagal memuat: " + result.message;
+                        return;
+                    }
+
+                    const data = result.data;
+                    if (!data) {
+                        loadingText.innerHTML = "❌ Folder tidak ditemukan.";
+                        return;
+                    }
+                    
+                    if (isRoot) { folderHistory = [{ id: folderId, name: data.folderName }]; } 
+                    else { folderHistory.push({ id: folderId, name: data.folderName }); }
+
+                    currentFolders = data.folders;
+                    currentFiles = data.files;
+                    currentDriveUrl = data.folderUrl;
+                    
+                    document.getElementById('folderNameDisplay').innerText = data.folderName;
+                    document.getElementById('btnDownload').style.display = 'inline-block';
+                    document.getElementById('btnBack').style.display = folderHistory.length > 1 ? 'inline-block' : 'none';
+                    
+                    renderItems();
+                })
+                .catch(error => {
+                    loadingText.innerHTML = "❌ Terjadi masalah koneksi ke server.";
+                });
+        }
+
+        function goBack() {
+            if (folderHistory.length > 1) {
+                folderHistory.pop(); 
+                const prevFolder = folderHistory.pop(); 
+                loadFolder(prevFolder.id, false);
+            }
+        }
+
+        function downloadFolder() { if(currentDriveUrl) window.open(currentDriveUrl, '_blank'); }
+
+        // ==========================================
+        // 2. RENDER TAMPILAN
+        // ==========================================
+        function renderItems() {
+            const grid = document.getElementById('galleryGrid');
+            grid.innerHTML = "";
+            loadingText.style.display = "none";
+
+            if (currentFolders.length === 0 && currentFiles.length === 0) {
+                loadingText.style.display = "block";
+                loadingText.innerHTML = "Folder ini kosong.<br><small>(Silakan Admin upload foto ke folder ini)</small>";
+                return;
+            }
+
+            currentFolders.forEach(folder => {
+                const div = document.createElement('div');
+                div.className = 'folder-card';
+                div.innerHTML = `<div class="folder-icon">📁</div><div style="font-size:13px; font-weight:600;">${folder.name}</div>`;
+                div.onclick = () => loadFolder(folder.id, false);
+                grid.appendChild(div);
+            });
+
+            const sortMode = document.getElementById('sortMode').value;
+            let sortedFiles = [...currentFiles];
+            if (sortMode === 'name_asc') sortedFiles.sort((a, b) => a.name.localeCompare(b.name));
+            if (sortMode === 'name_desc') sortedFiles.sort((a, b) => b.name.localeCompare(a.name));
+            if (sortMode === 'date_desc') sortedFiles.sort((a, b) => b.date - a.date);
+            if (sortMode === 'date_asc') sortedFiles.sort((a, b) => a.date - b.date);
+
+            currentFiles = sortedFiles;
+
+            currentFiles.forEach((file, index) => {
+                const isSelected = selectedPhotos.includes(file.name);
+                const div = document.createElement('div');
+                div.className = `card ${isSelected ? 'selected' : ''}`;
+                div.dataset.filename = file.name;
+                
+                div.innerHTML = `
+                    <img src="${file.url}" loading="lazy" alt="foto">
+                    <div class="check-circle" onclick="event.stopPropagation(); toggleCardSelection(this.parentElement)"></div>
+                    <div class="btn-review" onclick="event.stopPropagation(); openLightbox(${index})">👁️ Review</div>
+                    <div class="file-name">${file.name}</div>
+                `;
+                div.onclick = () => toggleCardSelection(div);
+                grid.appendChild(div);
+            });
+        }
+
+        function toggleCardSelection(card) {
+            card.classList.toggle("selected");
+            const filename = card.dataset.filename;
+            if (card.classList.contains("selected")) {
+                if(!selectedPhotos.includes(filename)) selectedPhotos.push(filename);
+            } else {
+                selectedPhotos = selectedPhotos.filter(name => name !== filename);
+            }
+            updateBottomBar();
+        }
+
+        function updateBottomBar() {
+            document.getElementById("count").innerText = selectedPhotos.length;
+            document.getElementById("btnSubmit").disabled = selectedPhotos.length === 0;
+        }
+
+        // ==========================================
+        // 3. LIGHTBOX / REVIEW MODE
+        // ==========================================
+        function openLightbox(index) {
+            reviewIndex = index;
+            document.getElementById('lightbox').style.display = 'flex';
+            
+            const fs = document.getElementById('filmstrip');
+            fs.innerHTML = "";
+            currentFiles.forEach((file, i) => {
+                const img = document.createElement('img');
+                img.src = file.url; 
+                img.className = `fs-item ${selectedPhotos.includes(file.name) ? 'fs-selected' : ''}`;
+                img.id = `fs-${i}`;
+                img.onclick = () => updateLightbox(i);
+                fs.appendChild(img);
+            });
+
+            updateLightbox(index);
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+            renderItems();
+        }
+
+        function updateLightbox(index) {
+            reviewIndex = index;
+            const file = currentFiles[index];
+            
+            document.getElementById('lb-main-img').src = file.fullUrl;
+            document.getElementById('lb-filename').innerText = `${file.name} (${index + 1} / ${currentFiles.length})`;
+            
+            const btnPilih = document.getElementById('lb-btn-pilih');
+            if (selectedPhotos.includes(file.name)) {
+                btnPilih.className = "lb-btn-pilih active";
+                btnPilih.innerText = "✓ Terpilih";
+            } else {
+                btnPilih.className = "lb-btn-pilih";
+                btnPilih.innerText = "Pilih Foto Ini";
+            }
+
+            document.querySelectorAll('.fs-item').forEach(el => el.classList.remove('active'));
+            const activeFs = document.getElementById(`fs-${index}`);
+            if(activeFs) {
+                activeFs.classList.add('active');
+                activeFs.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+
+        function toggleLightboxSelection() {
+            const filename = currentFiles[reviewIndex].name;
+            if (selectedPhotos.includes(filename)) {
+                selectedPhotos = selectedPhotos.filter(name => name !== filename);
+            } else {
+                selectedPhotos.push(filename);
+            }
+            updateLightbox(reviewIndex);
+            updateBottomBar();
+            
+            const activeFs = document.getElementById(`fs-${reviewIndex}`);
+            if(selectedPhotos.includes(filename)) {
+                activeFs.classList.add('fs-selected');
+            } else {
+                activeFs.classList.remove('fs-selected');
+            }
+        }
+
+        function prevPhoto() { if (reviewIndex > 0) updateLightbox(reviewIndex - 1); }
+        function nextPhoto() { if (reviewIndex < currentFiles.length - 1) updateLightbox(reviewIndex + 1); }
+
+        // ==========================================
+        // 4. KIRIM WA
+        // ==========================================
+        document.getElementById("btnSubmit").addEventListener("click", function() {
+            if (selectedPhotos.length === 0) return;
+            let pesan = `Halo Admin Estepict,\nBerikut adalah daftar foto pilihan saya untuk diedit:\n\n`;
+            selectedPhotos.forEach((nama, index) => { pesan += `${index + 1}. ${nama}\n`; });
+            pesan += `\nTotal: ${selectedPhotos.length} foto.`;
+            window.open(`https://wa.me/${nomorAdmin}?text=${encodeURIComponent(pesan)}`, "_blank");
+        });
+    </script>
+</body>
+</html>
