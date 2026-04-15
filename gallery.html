@@ -3,74 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Estepict Gallery - Pro</title>
+    <title>Estepict - Client Gallery</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
-        :root { --bg: #0f0f0f; --card-bg: #1a1a1a; --primary: #3b82f6; --text: #f8fafc; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 90px; -webkit-tap-highlight-color: transparent; }
+        :root { --bg: #0c0c0c; --card: #181818; --primary: #3b82f6; --text: #e2e8f0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 90px; overflow-x: hidden; }
         
-        /* Header */
-        .navbar { background: rgba(15, 15, 15, 0.9); backdrop-filter: blur(10px); padding: 15px 20px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; }
-        .logo-area h1 { margin: 0; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
-        .logo-area p { margin: 0; font-size: 10px; color: #888; }
-        .nav-btns { display: flex; gap: 8px; }
+        /* Navbar */
+        .navbar { background: rgba(12, 12, 12, 0.8); backdrop-filter: blur(15px); padding: 15px 20px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; }
+        .brand h1 { margin: 0; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; color: #fff; }
+        .brand p { margin: 0; font-size: 10px; color: #777; }
+        .nav-actions { display: flex; gap: 8px; }
         
-        .btn-icon { background: #222; border: 1px solid #444; color: white; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 5px; }
-        .btn-icon.active { background: var(--primary); border-color: var(--primary); }
+        .btn-tool { background: #222; border: 1px solid #333; color: #fff; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 5px; font-family: inherit; }
+        .btn-tool.active { background: var(--primary); border-color: var(--primary); }
 
         /* Grid */
         .container { padding: 15px; max-width: 1400px; margin: 0 auto; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-        @media (min-width: 768px) { .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; } }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        @media (min-width: 768px) { .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; } }
 
-        .photo-card { background: var(--card-bg); border-radius: 8px; overflow: hidden; position: relative; aspect-ratio: 3/4; cursor: pointer; transition: transform 0.2s; border: 2px solid transparent; }
+        /* Folder Card */
+        .folder-card { background: var(--card); border: 1px solid #333; border-radius: 10px; padding: 25px 15px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .folder-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+        .folder-icon { font-size: 40px; margin-bottom: 10px; display: block; }
+        .folder-name { font-size: 13px; font-weight: 600; color: #fff; }
+
+        /* Photo Card */
+        .photo-card { border-radius: 10px; overflow: hidden; position: relative; aspect-ratio: 3/4; cursor: pointer; background: #111; transition: 0.3s; }
         .photo-card img { width: 100%; height: 100%; object-fit: cover; }
-        .photo-card.selected { border-color: var(--primary); }
-        
-        .card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); display: flex; flex-direction: column; justify-content: space-between; padding: 10px; opacity: 1; }
-        .filename { font-size: 10px; color: #ccc; }
-        .select-indicator { align-self: flex-end; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 12px; }
-        .photo-card.selected .select-indicator { background: var(--primary); border-color: var(--primary); color: white; }
-        .photo-card.selected .select-indicator::after { content: '✓'; }
+        .photo-card.selected { outline: 3px solid var(--primary); outline-offset: -3px; }
+        .photo-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; }
+        .photo-name { font-size: 10px; color: #bbb; }
+        .check-icon { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; }
+        .selected .check-icon { background: var(--primary); border-color: var(--primary); }
+        .selected .check-icon::after { content: '✓'; font-size: 14px; font-weight: bold; color: #fff; }
 
-        /* Lightbox - Persis seperti permintaan */
+        /* Lightbox (Klik Gambar Besaran) */
         .lightbox { position: fixed; inset: 0; background: #000; z-index: 2000; display: none; flex-direction: column; }
-        .lb-header { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5); position: absolute; top:0; width:100%; box-sizing: border-box; }
-        .lb-content { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
-        .lb-img { max-width: 100%; max-height: 80vh; object-fit: contain; }
+        .lb-close { position: absolute; top: 20px; right: 20px; color: #fff; font-size: 30px; cursor: pointer; z-index: 10; }
+        .lb-content { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; padding: 40px 10px; }
+        .lb-img { max-width: 100%; max-height: 75vh; object-fit: contain; box-shadow: 0 0 30px rgba(0,0,0,0.5); }
         
-        .lb-footer { background: #111; padding: 10px 0; border-top: 1px solid #333; }
+        .lb-btn-pilih { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); background: #fff; color: #000; border: none; padding: 12px 30px; border-radius: 30px; font-weight: 700; cursor: pointer; transition: 0.2s; z-index: 10; }
+        .lb-btn-pilih.active { background: var(--primary); color: #fff; }
+
+        /* Filmstrip di bawah Lightbox */
+        .lb-footer { background: #0a0a0a; padding: 10px 0; border-top: 1px solid #222; }
         .filmstrip { display: flex; gap: 8px; overflow-x: auto; padding: 5px 15px; scroll-behavior: smooth; }
-        .filmstrip img { height: 60px; aspect-ratio: 1/1; object-fit: cover; border-radius: 4px; opacity: 0.4; border: 2px solid transparent; flex-shrink: 0; }
+        .filmstrip img { height: 60px; aspect-ratio: 1/1; object-fit: cover; border-radius: 6px; opacity: 0.3; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; }
         .filmstrip img.active { opacity: 1; border-color: var(--primary); }
-        
-        .lb-btn-select { background: white; color: black; border: none; padding: 12px 25px; border-radius: 25px; font-weight: 600; cursor: pointer; position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 10; font-family: 'Inter'; }
-        .lb-btn-select.active { background: var(--primary); color: white; }
 
-        /* Bottom Bar */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1a1a1a; padding: 15px 20px; border-top: 1px solid #333; display: flex; justify-content: space-between; align-items: center; z-index: 150; }
-        .btn-wa { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
-        .btn-wa:disabled { background: #444; opacity: 0.5; }
+        /* Floating Bottom Bar */
+        .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #161616; padding: 15px 20px; border-top: 1px solid #333; display: flex; justify-content: space-between; align-items: center; z-index: 150; }
+        .btn-wa { background: var(--primary); color: #fff; border: none; padding: 12px 25px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+        .btn-wa:disabled { background: #333; color: #666; cursor: not-allowed; }
 
-        #loading { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 500; font-size: 14px; color: #888; }
+        #loader { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #666; }
     </style>
 </head>
 <body>
 
-    <div id="loading">Menghubungkan ke Drive...</div>
+    <div id="loader">Menghubungkan ke Drive...</div>
 
     <header class="navbar">
-        <div class="logo-area">
-            <h1>ESTEPICT</h1>
-            <p id="folderName">Client Gallery</p>
+        <div class="brand">
+            <h1>ESTEPICT GRADUATION</h1>
+            <p id="clientName">Loading Client...</p>
         </div>
-        <div class="nav-btns">
-            <button class="btn-icon" id="btnReviewToggle" onclick="toggleReviewMode()">
-                <span>👁️</span> Review (<span id="reviewCount">0</span>)
-            </button>
-            <button class="btn-icon" onclick="downloadAll()">
-                <span>📥</span> Drive
-            </button>
+        <div class="nav-actions">
+            <button class="btn-tool" id="btnBack" style="display:none" onclick="goBack()">⬅ Back</button>
+            <button class="btn-tool" onclick="downloadMode()">📥 Drive</button>
+            <button class="btn-tool" id="btnReview" onclick="toggleReviewMode()">👁️ Review (<span id="revCount">0</span>)</button>
         </div>
     </header>
 
@@ -78,160 +82,161 @@
         <div class="grid" id="mainGrid"></div>
     </main>
 
-    <footer class="bottom-nav">
-        <div class="selection-info">
-            <small style="color:#888; display:block">Terpilih</small>
-            <strong id="footerCount">0 Foto</strong>
-        </div>
-        <button class="btn-wa" id="btnSubmit" onclick="sendToWhatsApp()" disabled>
-            Kirim Pilihan ke WA
-        </button>
-    </footer>
+    <div class="bottom-bar">
+        <div><small style="color:#666">Terpilih</small><br><strong id="footerCount">0 Foto</strong></div>
+        <button class="btn-wa" id="btnSubmit" onclick="sendWA()" disabled>Kirim ke WhatsApp</button>
+    </div>
 
     <div class="lightbox" id="lightbox">
-        <div class="lb-header">
-            <span id="lb-name" style="font-size:12px">IMG_001.JPG</span>
-            <span style="cursor:pointer; font-size:24px" onclick="closeLightbox()">✕</span>
-        </div>
+        <div class="lb-close" onclick="closeLB()">✕</div>
         <div class="lb-content">
-            <div style="position:absolute; left:10px; font-size:30px; cursor:pointer; color:rgba(255,255,255,0.5)" onclick="changeLightboxIndex(-1)">❮</div>
-            <img class="lb-img" id="lbImg" src="" alt="Preview">
-            <div style="position:absolute; right:10px; font-size:30px; cursor:pointer; color:rgba(255,255,255,0.5)" onclick="changeLightboxIndex(1)">❯</div>
+            <div style="position:absolute; left:15px; font-size:40px; cursor:pointer" onclick="changeIdx(-1)">❮</div>
+            <img class="lb-img" id="lbMainImg" src="">
+            <div style="position:absolute; right:15px; font-size:40px; cursor:pointer" onclick="changeIdx(1)">❯</div>
         </div>
-        <button class="lb-btn-select" id="lbBtnSelect" onclick="toggleSelectionFromLightbox()">Pilih Foto Ini</button>
-        <div class="lb-footer">
-            <div class="filmstrip" id="filmstrip"></div>
-        </div>
+        <button class="lb-btn-pilih" id="lbBtnPilih" onclick="toggleSelectionLB()">Pilih Foto Ini</button>
+        <div class="lb-footer"><div class="filmstrip" id="filmstrip"></div></div>
     </div>
 
     <script>
-        // === KONFIGURASI ===
+        // === GANTI DENGAN LINK /EXEC TERBARU KAMU ===
         const API_URL = "https://script.google.com/macros/s/AKfycbzfI5JPhZrFwpSS_NSWA6d4ZqqkwWX-Wxera_C7t4mkXD-XGVmLznTrwuQK0voFfF4b/exec";
-        const nomorWA = "6289684400600";
+        const ADMIN_WA = "6289684400600";
 
         let allFiles = [];
-        let selectedFiles = [];
+        let allFolders = [];
+        let selectedNames = [];
+        let folderHistory = [];
         let isReviewMode = false;
-        let currentLbIndex = 0;
-        let driveFolderUrl = "";
+        let driveUrl = "";
+        let currentIdx = 0;
 
         const urlParams = new URLSearchParams(window.location.search);
-        const folderId = urlParams.get('folderId');
+        const rootFolderId = urlParams.get('folderId');
 
-        // 1. Fetch Data
-        async function loadData() {
-            if (!folderId) {
-                document.getElementById('loading').innerText = "Error: ID Folder tidak ditemukan.";
-                return;
-            }
+        async function init(id) {
+            document.getElementById('loader').style.display = 'flex';
             try {
-                const res = await fetch(`${API_URL}?folderId=${folderId}`);
-                const result = await res.json();
-                if (result.status === 'success') {
-                    allFiles = result.data.files;
-                    driveFolderUrl = result.data.folderUrl;
-                    document.getElementById('folderName').innerText = result.data.folderName;
-                    renderGrid(allFiles);
-                    document.getElementById('loading').style.display = 'none';
-                }
+                const res = await fetch(`${API_URL}?folderId=${id}`);
+                const json = await res.json();
+                const data = json.data;
+
+                allFiles = data.files;
+                allFolders = data.folders;
+                driveUrl = data.folderUrl;
+                document.getElementById('clientName').innerText = data.folderName;
+
+                if (folderHistory.length === 0) folderHistory.push({id, name: data.folderName});
+                document.getElementById('btnBack').style.display = folderHistory.length > 1 ? 'block' : 'none';
+
+                renderGrid();
+                document.getElementById('loader').style.display = 'none';
             } catch (e) {
-                document.getElementById('loading').innerText = "Gagal memuat data. Periksa koneksi.";
+                document.getElementById('loader').innerText = "Gagal memuat data Drive.";
             }
         }
 
-        // 2. Render Grid
-        function renderGrid(files) {
+        function renderGrid() {
             const grid = document.getElementById('mainGrid');
             grid.innerHTML = "";
-            files.forEach((file, index) => {
-                const isSelected = selectedFiles.includes(file.name);
-                const card = document.createElement('div');
-                card.className = `photo-card ${isSelected ? 'selected' : ''}`;
-                card.innerHTML = `
-                    <img src="${file.url}" loading="lazy" onclick="openLightbox(${index})">
-                    <div class="card-overlay" onclick="toggleSelection('${file.name}', this.parentElement)">
-                        <span class="filename">${file.name}</span>
-                        <div class="select-indicator"></div>
+
+            let displayFiles = isReviewMode ? allFiles.filter(f => selectedNames.includes(f.name)) : allFiles;
+
+            // Render Folder dulu (hanya jika tidak di Review Mode)
+            if(!isReviewMode) {
+                allFolders.forEach(f => {
+                    const div = document.createElement('div');
+                    div.className = 'folder-card';
+                    div.innerHTML = `<span class="folder-icon">📁</span><span class="folder-name">${f.name}</span>`;
+                    div.onclick = () => { folderHistory.push({id: f.id, name: f.name}); init(f.id); };
+                    grid.appendChild(div);
+                });
+            }
+
+            // Render Foto
+            displayFiles.forEach((f, index) => {
+                const isSel = selectedNames.includes(f.name);
+                const div = document.createElement('div');
+                div.className = `photo-card ${isSel ? 'selected' : ''}`;
+                div.innerHTML = `
+                    <img src="${f.url}" loading="lazy" onclick="openLB(${index})">
+                    <div class="photo-overlay" onclick="toggleSelection('${f.name}', this.parentElement)">
+                        <div class="check-icon"></div>
+                        <span class="photo-name">${f.name}</span>
                     </div>
                 `;
-                grid.appendChild(card);
+                grid.appendChild(div);
             });
         }
 
-        // 3. Selection Logic
-        function toggleSelection(filename, element) {
-            if (selectedFiles.includes(filename)) {
-                selectedFiles = selectedFiles.filter(f => f !== filename);
-                if(element) element.classList.remove('selected');
+        function toggleSelection(name, el) {
+            if (selectedNames.includes(name)) {
+                selectedNames = selectedNames.filter(n => n !== name);
+                if(el) el.classList.remove('selected');
             } else {
-                selectedFiles.push(filename);
-                if(element) element.classList.add('selected');
+                selectedNames.push(name);
+                if(el) el.classList.add('selected');
             }
-            updateUI();
+            updateStats();
         }
 
-        function updateUI() {
-            const count = selectedFiles.length;
-            document.getElementById('reviewCount').innerText = count;
-            document.getElementById('footerCount').innerText = count + " Foto";
-            document.getElementById('btnSubmit').disabled = count === 0;
+        function updateStats() {
+            const c = selectedNames.length;
+            document.getElementById('revCount').innerText = c;
+            document.getElementById('footerCount').innerText = c + " Foto";
+            document.getElementById('btnSubmit').disabled = c === 0;
             
-            // Sync Lightbox Button
+            // Update UI Lightbox jika terbuka
             if(document.getElementById('lightbox').style.display === 'flex') {
-                const currentName = allFiles[currentLbIndex].name;
-                const lbBtn = document.getElementById('lbBtnSelect');
-                if(selectedFiles.includes(currentName)) {
-                    lbBtn.innerText = "✓ Sudah Dipilih";
-                    lbBtn.classList.add('active');
+                const btn = document.getElementById('lbBtnPilih');
+                const name = allFiles[currentIdx].name;
+                if(selectedNames.includes(name)) {
+                    btn.innerText = "✓ Sudah Dipilih";
+                    btn.classList.add('active');
                 } else {
-                    lbBtn.innerText = "Pilih Foto Ini";
-                    lbBtn.classList.remove('active');
+                    btn.innerText = "Pilih Foto Ini";
+                    btn.classList.remove('active');
                 }
             }
         }
 
-        // 4. Review Mode (Menampilkan yang dipilih saja)
-        function toggleReviewMode() {
-            isReviewMode = !isReviewMode;
-            const btn = document.getElementById('btnReviewToggle');
-            if (isReviewMode) {
-                btn.classList.add('active');
-                const filtered = allFiles.filter(f => selectedFiles.includes(f.name));
-                renderGrid(filtered);
-            } else {
-                btn.classList.remove('active');
-                renderGrid(allFiles);
-            }
+        function goBack() {
+            folderHistory.pop();
+            const prev = folderHistory[folderHistory.length - 1];
+            init(prev.id);
         }
 
-        // 5. Lightbox & Filmstrip
-        function openLightbox(index) {
-            currentLbIndex = index;
+        function toggleReviewMode() {
+            isReviewMode = !isReviewMode;
+            document.getElementById('btnReview').classList.toggle('active');
+            renderGrid();
+        }
+
+        // --- Lightbox Logic ---
+        function openLB(i) {
+            currentIdx = i;
             document.getElementById('lightbox').style.display = 'flex';
             document.body.style.overflow = 'hidden';
-            updateLightbox();
+            updateLB();
             renderFilmstrip();
         }
 
-        function closeLightbox() {
+        function closeLB() {
             document.getElementById('lightbox').style.display = 'none';
             document.body.style.overflow = 'auto';
-            if(isReviewMode) toggleReviewMode(); else renderGrid(allFiles);
+            renderGrid();
         }
 
-        function updateLightbox() {
-            const file = allFiles[currentLbIndex];
-            document.getElementById('lbImg').src = file.fullUrl;
-            document.getElementById('lb-name').innerText = file.name + ` (${currentLbIndex + 1}/${allFiles.length})`;
-            updateUI();
+        function updateLB() {
+            const f = allFiles[currentIdx];
+            document.getElementById('lbMainImg').src = f.fullUrl;
+            updateStats();
             
-            // Highlight active thumbnail
             document.querySelectorAll('.filmstrip img').forEach((img, i) => {
-                img.className = (i === currentLbIndex) ? 'active' : '';
+                img.className = (i === currentIdx) ? 'active' : '';
             });
-            // Auto scroll filmstrip
-            const activeThumb = document.getElementById(`thumb-${currentLbIndex}`);
-            if(activeThumb) activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            const activeThumb = document.getElementById(`t-${currentIdx}`);
+            if(activeThumb) activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center' });
         }
 
         function renderFilmstrip() {
@@ -240,38 +245,31 @@
             allFiles.forEach((f, i) => {
                 const img = document.createElement('img');
                 img.src = f.url;
-                img.id = `thumb-${i}`;
-                img.onclick = () => { currentLbIndex = i; updateLightbox(); };
-                if(i === currentLbIndex) img.className = "active";
+                img.id = `t-${i}`;
+                img.onclick = () => { currentIdx = i; updateLB(); };
+                if(i === currentIdx) img.className = "active";
                 fs.appendChild(img);
             });
         }
 
-        function changeLightboxIndex(step) {
-            currentLbIndex = (currentLbIndex + step + allFiles.length) % allFiles.length;
-            updateLightbox();
+        function changeIdx(s) {
+            currentIdx = (currentIdx + s + allFiles.length) % allFiles.length;
+            updateLB();
         }
 
-        function toggleSelectionFromLightbox() {
-            const currentName = allFiles[currentLbIndex].name;
-            toggleSelection(currentName);
+        function toggleSelectionLB() {
+            toggleSelection(allFiles[currentIdx].name);
         }
 
-        // 6. Actions
-        function downloadAll() {
-            if(driveFolderUrl) window.open(driveFolderUrl, '_blank');
+        function downloadMode() { if(driveUrl) window.open(driveUrl, '_blank'); }
+
+        function sendWA() {
+            let msg = `Halo Estepict, saya telah memilih ${selectedNames.length} foto untuk diedit:\n\n`;
+            selectedNames.sort().forEach((n, i) => msg += `${i+1}. ${n}\n`);
+            window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
-        function sendToWhatsApp() {
-            let text = `Halo Estepict, saya telah memilih ${selectedFiles.length} foto:\n\n`;
-            selectedFiles.sort().forEach((f, i) => {
-                text += `${i + 1}. ${f}\n`;
-            });
-            const encoded = encodeURIComponent(text);
-            window.open(`https://wa.me/${nomorWA}?text=${encoded}`, '_blank');
-        }
-
-        loadData();
+        if(rootFolderId) init(rootFolderId);
     </script>
 </body>
 </html>
